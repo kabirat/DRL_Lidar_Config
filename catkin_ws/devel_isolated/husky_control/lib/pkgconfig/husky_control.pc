@@ -1,0 +1,8 @@
+prefix=/home/huskyreuse/catkin_ws/src/lidar_drl/catkin_ws/devel_isolated/husky_control
+
+Name: husky_control
+Description: Description of husky_control
+Version: 0.6.4
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: rospy geometry_msgs

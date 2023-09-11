@@ -1,0 +1,8 @@
+prefix=/home/huskyreuse/catkin_ws/src/lidar_drl/catkin_ws/devel_isolated/husky_description
+
+Name: husky_description
+Description: Description of husky_description
+Version: 0.6.4
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: 
