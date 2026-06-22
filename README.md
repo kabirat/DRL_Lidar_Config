@@ -2,14 +2,17 @@
 
 This repository contains the implementation of the methodology presented in the paper:
 
-**"The Impact of LiDAR Configuration on Goal-Based Navigation within a Deep Reinforcement Learning Framework"**
+**The Impact of LiDAR Configuration on Goal-Based Navigation within a Deep Reinforcement Learning Framework**
 
-Published in the journal MDPI Sensors.
+Published in *Sensors (MDPI)*.
+
+---
 
 ## Related Resources
 
-* **Paper:** https://www.mdpi.com/1424-8220/23/24/9732
-* **Video Demonstration:** https://youtu.be/EghnBnaeDeM
+📄 **Paper:** https://www.mdpi.com/1424-8220/23/24/9732
+
+🎥 **Video Demonstration:** https://youtu.be/EghnBnaeDeM
 
 If you use this repository in your research, please cite:
 
@@ -25,20 +28,100 @@ If you use this repository in your research, please cite:
 
 ---
 
-# Abstract
+## Overview
 
 Deep Reinforcement Learning (DRL) has demonstrated significant potential for mapless autonomous robot navigation and path planning. Most existing DRL navigation approaches rely on LiDAR sensors with wide Field-of-View (FOV) configurations, which can be costly and unsuitable for small-scale robotic platforms.
 
-This work investigates the influence of LiDAR sensor configuration on DRL-based navigation performance. The proposed approach computes an optimal LiDAR FOV based on the sensor width and the minimum safe distance required between the robot and nearby obstacles. LiDAR beams within the computed FOV, together with robot velocity, orientation to the goal, and distance to the goal, form the state space of the DRL agent. The agent outputs velocity commands while learning collision avoidance and path-planning behaviors through a reward function.
+This project investigates the effect of LiDAR sensor configuration on DRL-based navigation performance. The proposed method computes an optimal LiDAR FOV based on sensor geometry and the minimum safe obstacle distance required by the robot.
 
-To evaluate the proposed method, the computed FOV was adjusted by ±10° to create narrower and wider configurations. Separate DRL models were trained and tested using these configurations. Experimental results show that the proposed FOV achieves the best performance, obtaining:
+The resulting state representation consists of:
+
+* LiDAR measurements within the selected FOV
+* Linear velocity
+* Angular velocity
+* Distance to the goal
+* Orientation to the goal
+
+A TD3-based Actor-Critic architecture learns collision avoidance and goal-directed navigation policies through reward-driven interactions with the environment.
+
+Experimental results demonstrate that the proposed FOV configuration achieves:
 
 * **98% navigation success rate**
-* **Improved obstacle avoidance capability**
-* **Lower time complexity**
-* **Average navigation speed of 0.25 m/s**
+* Improved obstacle avoidance performance
+* Reduced computational complexity
+* Average navigation speed of **0.25 m/s**
 
-The approach was further validated on a Husky mobile robot, demonstrating strong transferability from simulation to real-world deployment.
+The approach was validated both in simulation and on a real Husky A200 mobile robot.
+
+---
+
+# Method Overview
+
+<p align="center">
+  <img src="docs/framework_architecture.png" alt="DRL Navigation Framework" width="900">
+</p>
+
+The navigation framework integrates perception, localization, and decision-making components within a Deep Reinforcement Learning pipeline.
+
+## Perception
+
+The robot observes its environment using:
+
+* **LiDAR Pointcloud** (`/point`)
+* **IMU/Odometry Data** (`/odometry/filtered`)
+
+These measurements provide information about surrounding obstacles and robot motion.
+
+## Localization
+
+Sensor information is processed to estimate:
+
+* Robot pose
+* Robot orientation
+* Goal position relative to the robot
+
+## State Representation
+
+The DRL agent receives:
+
+* LiDAR beams within the selected FOV
+* Distance to the goal
+* Heading angle to the goal
+* Linear velocity
+* Angular velocity
+
+## Decision Making
+
+A Twin Delayed Deep Deterministic Policy Gradient (TD3) architecture is employed.
+
+### Actor Network
+
+Generates navigation commands:
+
+* Linear velocity
+* Angular velocity
+
+### Critic Network
+
+Evaluates action quality and guides policy improvement.
+
+### Reward Function
+
+Encourages:
+
+* Goal reaching
+* Efficient navigation
+* Safe obstacle avoidance
+
+while penalizing:
+
+* Collisions
+* Unsafe trajectories
+* Inefficient movements
+
+## Robot Control
+
+The trained policy outputs velocity commands that are executed by the Husky robot to perform autonomous navigation.
 
 ---
 
@@ -51,28 +134,29 @@ The project was developed and tested using:
 * Ubuntu 20.04
 * ROS Noetic
 * Gazebo Simulator
+* Python 3.8+
 * TensorFlow
 * PyTorch
 
-### Install ROS Noetic
+### ROS Noetic
 
-Follow the official ROS installation guide:
+Install ROS Noetic following the official guide:
 
 https://wiki.ros.org/Installation/Ubuntu
 
-### Install Husky Packages
+### Husky ROS Packages
 
-Install the Husky ROS packages following:
+Install Husky packages according to:
 
 https://www.clearpathrobotics.com/assets/guides/noetic/ros/Drive%20a%20Husky.html
 
-### Install TensorFlow
+### TensorFlow
 
 https://www.tensorflow.org/install/pip
 
-### Install PyTorch
+### PyTorch
 
-https://www.linode.com/docs/guides/pytorch-installation-ubuntu-2004/
+https://pytorch.org/get-started/locally/
 
 ---
 
@@ -84,20 +168,21 @@ If a Catkin workspace already exists:
 
 ```bash
 cd ~/catkin_ws/src
-git clone https://github.com/kabirat/lidar_drl.git
+
+git clone https://github.com/kabirat/DRL_lidar_Config.git
 ```
 
-Otherwise, create a new workspace:
+Otherwise:
 
 ```bash
 mkdir -p ~/catkin_ws/src
 
 cd ~/catkin_ws/src
 
-git clone https://github.com/kabirat/lidar_drl.git
+git clone https://github.com/kabirat/DRL_lidar_Config.git
 ```
 
-Build the workspace:
+## Build Workspace
 
 ```bash
 cd ~/catkin_ws
@@ -111,111 +196,139 @@ source devel/setup.bash
 
 # Training
 
-Open a new terminal and configure the environment:
+## Launch Gazebo
+
+Open a terminal and start the Husky simulation:
 
 ```bash
-export ROS_HOSTNAME=localhost
-export ROS_MASTER_URI=http://localhost:11311
-export ROS_PORT_SIM=11311
-
-export GAZEBO_RESOURCE_PATH=~/catkin_ws/src/lidar_drl/tools
-
-source ~/catkin_ws/devel/setup.bash
-
-cd ~/catkin_ws/src/lidar_drl/src
-
-python3 training.py
+roslaunch husky_gazebo empty_world.launch
 ```
 
-## Monitoring Training Progress
+## Train the Agent
 
-Launch TensorBoard:
+Open a second terminal:
 
 ```bash
-cd ~/catkin_ws/src/lidar_drl/src
+source ~/catkin_ws/devel/setup.bash
+
+cd ~/catkin_ws/src/DRL_lidar_Config/src
+
+python3 train.py
+```
+
+---
+
+# Monitoring Training
+
+TensorBoard can be used to visualize training metrics.
+
+```bash
+cd ~/catkin_ws/src/DRL_lidar_Config/src
 
 tensorboard --logdir runs
 ```
 
-Open the generated URL in your browser (e.g., Firefox or Chrome).
+Open the generated URL in your preferred web browser.
 
-> Training can be stopped safely at any time using `Ctrl + C`.
+> Training can be terminated safely at any time using `Ctrl + C`.
 
 ---
 
-# Testing
+# Evaluation
 
-To evaluate a trained model:
+After training, evaluate the learned policy using:
 
 ```bash
-export ROS_HOSTNAME=localhost
-export ROS_MASTER_URI=http://localhost:11311
-export ROS_PORT_SIM=11311
-
-export GAZEBO_RESOURCE_PATH=~/catkin_ws/src/lidar_drl/tools
-
-source ~/catkin_ws/devel/setup.bash
-
-cd ~/catkin_ws/src/lidar_drl/src
-
-python3 testing.py
+python3 evaluation.py
 ```
+
+Performance metrics and navigation statistics will be stored in the `results/` directory.
 
 ---
 
 # Project Structure
 
 ```text
-lidar_drl/
+DRL_lidar_Config/
 │
 ├── LICENSE
 ├── README.md
 │
-├── catkin_ws/
-│   └── src/
-│       ├── husky_gazebo/
-│       ├── husky_description/
-│       ├── husky_control/
-│       └── other Husky ROS packages
-│
-├── tools/
-│   ├── launch files
-│   └── Gazebo world definitions
+├── docs/
+│   └── framework_architecture.png
 │
 └── src/
-    ├── training.py
-    ├── testing.py
+    ├── config.py
     ├── env.py
+    ├── evaluation.py
+    ├── lidar_processor.py
+    ├── networks.py
     ├── replay_buffer.py
+    ├── td3_agent.py
+    ├── train.py
+    ├── visualization.py
+    │
+    ├── results/
+    │   └── Generated NumPy result files
     │
     ├── runs/
     │   └── TensorBoard logs
     │
-    ├── runtime_models/
-    │   └── Checkpoints saved every 10 epochs
-    │
     ├── models/
-    │   └── Final trained actor and critic models
+    │   └── Final trained models
     │
-    └── results/
-        └── Generated NumPy result files
+    └── runtime_models/
+        └── Intermediate checkpoints
 ```
+
+---
+
+# Results
+
+The proposed LiDAR FOV configuration was compared against wider and narrower alternatives generated by adjusting the computed FOV by ±10°.
+
+| Configuration      | Success Rate |
+| ------------------ | ------------ |
+| Proposed FOV       | 98%          |
+| Proposed FOV - 10° | Lower        |
+| Proposed FOV + 10° | Lower        |
+
+The computed FOV consistently achieved superior navigation performance while reducing sensing requirements.
 
 ---
 
 # Features
 
-* Deep Reinforcement Learning-based mapless navigation
-* Goal-directed path planning
-* LiDAR FOV optimisation
+* TD3-based Deep Reinforcement Learning
+* Goal-directed autonomous navigation
+* LiDAR FOV optimization
 * Static obstacle avoidance
-* Simulation training using Gazebo
-* Real-world deployment on Husky robot
-* TensorBoard training visualisation
-* Actor-Critic model checkpointing
+* Gazebo simulation environment
+* Husky A200 deployment
+* TensorBoard visualization
+* Model checkpointing
+* ROS Noetic compatible
+
+---
+
+# Future Work
+
+Potential extensions include:
+
+* Dynamic obstacle avoidance
+* Multi-robot navigation
+* Sim-to-real domain adaptation
+* Sensor fusion with RGB-D cameras
+* Outdoor large-scale deployments
 
 ---
 
 # License
 
 This project is released under the terms specified in the LICENSE file.
+
+---
+
+## Acknowledgements
+
+This work was developed as part of research into autonomous robot navigation using Deep Reinforcement Learning and optimized LiDAR sensing strategies.
