@@ -1,2 +1,0 @@
-- setup-file:
-    local-name: /home/huskyreuse/catkin_ws/src/lidar_drl/catkin_ws/devel_isolated/husky_viz/setup.sh

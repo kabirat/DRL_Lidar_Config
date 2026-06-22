@@ -1,8 +1,0 @@
-prefix=/home/huskyreuse/catkin_ws/src/lidar_drl/catkin_ws/devel_isolated/husky_gazebo
-
-Name: husky_gazebo
-Description: Description of husky_gazebo
-Version: 0.6.4
-Cflags: 
-Libs: -L${prefix}/lib 
-Requires: 

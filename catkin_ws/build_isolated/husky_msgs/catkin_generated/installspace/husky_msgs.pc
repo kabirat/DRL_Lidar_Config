@@ -1,8 +1,0 @@
-prefix=/home/huskyreuse/catkin_ws/src/lidar_drl/catkin_ws/install_isolated
-
-Name: husky_msgs
-Description: Description of husky_msgs
-Version: 0.6.4
-Cflags: -I${prefix}/include
-Libs: -L${prefix}/lib 
-Requires: std_msgs message_runtime

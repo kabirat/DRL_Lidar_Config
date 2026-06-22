@@ -1,8 +1,0 @@
-prefix=/home/huskyreuse/catkin_ws/src/lidar_drl/catkin_ws/install_isolated
-
-Name: husky_navigation
-Description: Description of husky_navigation
-Version: 0.6.4
-Cflags: 
-Libs: -L${prefix}/lib 
-Requires: 
