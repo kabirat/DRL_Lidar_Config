@@ -58,7 +58,7 @@ The approach was validated both in simulation and on a real Husky A200 mobile ro
 # Method Overview
 
 <p align="center">
-  <img src="docs/framework_architecture.png" alt="DRL Navigation Framework" width="900">
+  <img src="docs/model.png" alt="DRL Navigation Framework" width="900">
 </p>
 
 The navigation framework integrates perception, localization, and decision-making components within a Deep Reinforcement Learning pipeline.
